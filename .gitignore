@@ -1,0 +1,6 @@
+# macOS
+.DS_Store
+
+# verification / preview screenshots (internal QA, not part of the deck)
+assets/v-*.png
+assets/preview-*.png

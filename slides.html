@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flutter 小聚 #35 · 開場簡報</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+<style>
+:root{
+  /* Moniit brand */
+  --ink:#161616;
+  --ink-soft:#212121;
+  --ink-mute:#6B6B6B;
+  --paper:#FDFDFD;
+  --accent:#FDD835;      /* signature yellow */
+  --accent-deep:#F5B800;
+  --line:rgba(22,22,22,.10);
+
+  /* mesh palette (set per section) */
+  --m1:#D1FAD1;  /* mint */
+  --m2:#FDFDFD;
+  --m3:#DBEAFE;
+  --m4:#E7DDFF;  /* lavender */
+
+  --display:'Space Grotesk','Noto Sans TC',system-ui,sans-serif;
+  --serif:'Noto Serif TC',serif;
+  --body:'Noto Sans TC','Space Grotesk',system-ui,sans-serif;
+  --mono:'Space Mono',ui-monospace,monospace;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font-family:var(--body);
+  color:var(--ink-soft);
+  background:var(--paper);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- mesh gradient background (the "shader" feel) ---------- */
+.stage{position:fixed;inset:0;overflow:hidden;background:var(--paper);}
+.mesh{position:absolute;inset:-25%;filter:blur(80px) saturate(135%);z-index:0;}
+.blob{position:absolute;width:85vw;height:85vw;border-radius:50%;opacity:.95;
+  transition:background 1.2s ease;will-change:transform;}
+.b1{background:radial-gradient(circle at 40% 40%,var(--m1),transparent 68%);
+  top:-22%;left:-18%;animation:drift1 19s ease-in-out infinite;}
+.b2{background:radial-gradient(circle at 50% 50%,var(--m3),transparent 68%);
+  top:-12%;right:-22%;animation:drift2 23s ease-in-out infinite;}
+.b3{background:radial-gradient(circle at 50% 50%,var(--m4),transparent 68%);
+  bottom:-28%;left:-8%;animation:drift3 27s ease-in-out infinite;}
+.b4{background:radial-gradient(circle at 50% 50%,var(--m2),transparent 60%);
+  bottom:-22%;right:-15%;width:70vw;height:70vw;animation:drift1 21s ease-in-out infinite reverse;}
+@keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(8vw,6vh) scale(1.12)}66%{transform:translate(-5vw,9vh) scale(.95)}}
+@keyframes drift2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-9vw,7vh) scale(1.15)}}
+@keyframes drift3{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(7vw,-6vh) scale(1.1)}80%{transform:translate(-6vw,-3vh) scale(.97)}}
+
+/* film grain for shader texture */
+.grain{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.045;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+/* ---------- deck / slides ---------- */
+.deck{position:fixed;inset:0;z-index:2;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+  padding:9vh 11vw;opacity:0;visibility:hidden;
+  transition:opacity .6s ease,transform .7s cubic-bezier(.22,1,.36,1);
+  transform:translateY(28px) scale(.99);}
+.slide.active{opacity:1;visibility:visible;transform:none;}
+.slide.past{transform:translateY(-28px) scale(.99);}
+
+/* reveal animation for inner elements */
+[data-r]{opacity:0;transform:translateY(22px);
+  transition:opacity .65s ease,transform .65s cubic-bezier(.22,1,.36,1);}
+.slide.active [data-r]{opacity:1;transform:none;}
+.slide.active [data-r="1"]{transition-delay:.15s}
+.slide.active [data-r="2"]{transition-delay:.30s}
+.slide.active [data-r="3"]{transition-delay:.45s}
+.slide.active [data-r="4"]{transition-delay:.60s}
+.slide.active [data-r="5"]{transition-delay:.75s}
+.slide.active [data-r="6"]{transition-delay:.90s}
+
+/* ---------- typography ---------- */
+.kicker{font-family:var(--mono);font-size:clamp(.7rem,1.1vw,1rem);letter-spacing:.32em;
+  text-transform:uppercase;color:var(--ink-mute);margin-bottom:1.4rem;display:flex;align-items:center;gap:.8rem;}
+.kicker::before{content:"";width:34px;height:2px;background:var(--ink);display:inline-block;}
+h1{font-family:var(--serif);font-weight:900;color:var(--ink);
+  font-size:clamp(2.4rem,5.6vw,5.2rem);line-height:1.04;letter-spacing:-.01em;}
+h2{font-family:var(--serif);font-weight:900;color:var(--ink);
+  font-size:clamp(2rem,4.6vw,3.8rem);line-height:1.08;letter-spacing:-.01em;}
+.lead{font-size:clamp(1.05rem,1.7vw,1.5rem);color:var(--ink-soft);max-width:46ch;line-height:1.6;margin-top:1.6rem;font-weight:400;}
+.hl{background:linear-gradient(transparent 62%,var(--accent) 62%);padding:0 .15em;font-weight:700;}
+.mono{font-family:var(--mono);}
+.big-num{font-family:var(--display);font-weight:700;font-size:clamp(3rem,9vw,8rem);
+  color:var(--ink);line-height:1;letter-spacing:-.02em;}
+
+/* cover */
+.cover .badge{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--mono);font-size:.95rem;
+  background:var(--ink);color:#fff;padding:.5rem 1rem;border-radius:100px;margin-bottom:2rem;width:fit-content;}
+.cover .badge b{color:var(--accent);}
+.cover h1 em{font-style:normal;color:var(--accent-deep);}
+.cover .sub{display:flex;gap:2.4rem;margin-top:2.6rem;flex-wrap:wrap;}
+.cover .sub div{border-left:3px solid var(--ink);padding-left:1rem;}
+.cover .sub span{display:block;font-family:var(--mono);font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-mute);}
+.cover .sub strong{font-size:1.15rem;color:var(--ink);font-weight:700;}
+
+/* agenda */
+.agenda{display:grid;grid-template-columns:repeat(2,1fr);gap:1.1rem;margin-top:2.4rem;max-width:62rem;}
+.agenda .item{display:flex;gap:1.1rem;align-items:flex-start;background:rgba(253,253,253,.6);
+  border:1px solid var(--line);border-radius:18px;padding:1.3rem 1.5rem;backdrop-filter:blur(6px);}
+.agenda .num{font-family:var(--mono);font-weight:700;color:var(--accent-deep);font-size:1.1rem;}
+.agenda .item h3{font-size:1.2rem;color:var(--ink);font-weight:700;margin-bottom:.2rem;}
+.agenda .item p{font-size:.95rem;color:var(--ink-mute);}
+
+/* section divider */
+.divider{justify-content:center;}
+.divider .idx{font-family:var(--mono);color:var(--ink-mute);font-size:1.1rem;letter-spacing:.3em;margin-bottom:1rem;}
+.divider h1{font-size:clamp(3rem,9vw,7.5rem);}
+.divider .en{font-family:var(--display);font-weight:500;color:var(--ink-mute);font-size:clamp(1rem,2vw,1.5rem);
+  letter-spacing:.1em;margin-top:1rem;text-transform:uppercase;}
+
+/* content card grid */
+.cards{display:grid;gap:1.3rem;margin-top:2.2rem;}
+.cards.c2{grid-template-columns:1fr 1fr;}
+.cards.c3{grid-template-columns:repeat(3,1fr);}
+.card{background:rgba(253,253,253,.66);border:1px solid var(--line);border-radius:22px;
+  padding:1.8rem;backdrop-filter:blur(8px);transition:transform .3s ease,box-shadow .3s ease;}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 50px rgba(22,22,22,.10);}
+.card .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--accent-deep);font-weight:700;margin-bottom:.8rem;}
+.card h3{font-size:1.45rem;color:var(--ink);font-weight:700;margin-bottom:.6rem;line-height:1.2;}
+.card p{font-size:1rem;color:var(--ink-mute);line-height:1.55;}
+.card .meta{font-family:var(--mono);font-size:.82rem;color:var(--ink-soft);margin-top:1rem;
+  display:flex;gap:.5rem;align-items:center;}
+.card .meta::before{content:"▸";color:var(--accent-deep);}
+
+/* feature list */
+.feats{margin-top:2rem;max-width:60rem;}
+.feat{display:flex;gap:1.4rem;align-items:baseline;padding:1.1rem 0;border-bottom:1px solid var(--line);}
+.feat .v{font-family:var(--mono);font-weight:700;color:#fff;background:var(--ink);padding:.25rem .7rem;
+  border-radius:8px;font-size:.85rem;white-space:nowrap;}
+.feat .t{font-size:1.25rem;color:var(--ink);font-weight:700;}
+.feat .d{font-size:1rem;color:var(--ink-mute);margin-left:auto;text-align:right;max-width:30ch;}
+
+/* pill / note */
+.note{margin-top:1.6rem;font-family:var(--mono);font-size:.8rem;color:var(--ink-mute);
+  border:1px dashed var(--ink-mute);border-radius:10px;padding:.5rem .9rem;width:fit-content;}
+.todo{color:#b00;border-color:#b00;}
+
+/* quote / closing */
+.closing{justify-content:center;text-align:center;align-items:center;}
+.closing h1{max-width:18ch;}
+
+/* ---------- chrome: progress, counter, hint ---------- */
+.progress{position:fixed;top:0;left:0;height:4px;background:var(--accent);z-index:10;width:0;
+  transition:width .5s ease;box-shadow:0 0 12px var(--accent);}
+.counter{position:fixed;bottom:24px;right:30px;z-index:10;font-family:var(--mono);font-size:.8rem;
+  color:var(--ink);background:rgba(253,253,253,.7);padding:.35rem .8rem;border-radius:100px;
+  border:1px solid var(--line);backdrop-filter:blur(6px);}
+.counter b{color:var(--ink);}.counter span{color:var(--ink-mute);}
+.brand{position:fixed;bottom:24px;left:30px;z-index:10;font-family:var(--mono);font-size:.75rem;
+  letter-spacing:.15em;color:var(--ink-mute);text-transform:uppercase;}
+.hint{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10;font-family:var(--mono);
+  font-size:.72rem;color:var(--ink-mute);opacity:.7;transition:opacity .4s;}
+.hint.hide{opacity:0;}
+
+/* flutter mark */
+.fmark{display:inline-block;vertical-align:middle;}
+
+/* video thumbnail card */
+.thumb{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+  box-shadow:0 14px 40px rgba(22,22,22,.14);aspect-ratio:16/9;background:#222;}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.thumb .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.thumb .play::after{content:"";width:0;height:0;border-left:26px solid #161616;border-top:16px solid transparent;
+  border-bottom:16px solid transparent;margin-left:6px;}
+.thumb .play span{position:absolute;width:70px;height:70px;background:var(--accent);border-radius:50%;
+  box-shadow:0 8px 24px rgba(0,0,0,.3);}
+.thumb .cap{position:absolute;left:0;right:0;bottom:0;padding:1rem 1.2rem;color:#fff;font-weight:700;
+  font-size:1.05rem;background:linear-gradient(transparent,rgba(0,0,0,.78));}
+
+/* two-column split: text + media */
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:3rem;align-items:center;margin-top:1.6rem;}
+.split.media-left{grid-template-columns:.95fr 1.05fr;}
+
+/* source link footnote */
+.src{margin-top:1.4rem;font-family:var(--mono);font-size:.74rem;color:var(--ink-mute);
+  display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;}
+.src::before{content:"SRC";background:var(--ink);color:#fff;padding:.1rem .4rem;border-radius:5px;font-size:.62rem;letter-spacing:.1em;}
+.src a,.src b{color:var(--ink-soft);}
+
+/* hero version stat */
+.hero{display:flex;align-items:baseline;gap:1.4rem;flex-wrap:wrap;margin-top:1rem;}
+.hero .ver{font-family:var(--display);font-weight:700;font-size:clamp(3.5rem,11vw,9rem);color:var(--ink);
+  line-height:.95;letter-spacing:-.02em;}
+.hero .ver .dot{color:var(--accent-deep);}
+.chips{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.6rem;}
+.chip{font-family:var(--mono);font-size:.85rem;background:rgba(22,22,22,.06);border:1px solid var(--line);
+  padding:.45rem .9rem;border-radius:100px;color:var(--ink-soft);}
+.chip b{color:var(--accent-deep);}
+
+/* spotlight emphasis */
+.spot{margin-top:1.4rem;display:grid;grid-template-columns:repeat(2,1fr);gap:1.1rem;max-width:62rem;}
+.spot .s{background:var(--ink);color:#fff;border-radius:20px;padding:1.6rem 1.7rem;}
+.spot .s.alt{background:rgba(253,253,253,.7);color:var(--ink);border:1px solid var(--line);backdrop-filter:blur(8px);}
+.spot .s h3{font-size:1.3rem;font-weight:700;margin-bottom:.5rem;}
+.spot .s.alt h3{color:var(--ink);}
+.spot .s p{font-size:.98rem;line-height:1.5;opacity:.85;}
+.spot .s .ic{font-size:1.5rem;margin-bottom:.7rem;display:block;}
+
+/* theme topic grid (summit overview) */
+.topics{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:2rem;}
+.topic{background:rgba(253,253,253,.66);border:1px solid var(--line);border-radius:18px;
+  padding:1.4rem 1.5rem;backdrop-filter:blur(8px);}
+.topic .h{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem;}
+.topic .h .e{font-size:1.3rem;}
+.topic .h b{font-size:1.12rem;color:var(--ink);font-weight:700;}
+.topic ul{list-style:none;}
+.topic li{font-size:.92rem;color:var(--ink-mute);line-height:1.5;padding-left:1rem;position:relative;}
+.topic li::before{content:"·";position:absolute;left:0;color:var(--accent-deep);font-weight:700;}
+
+/* horizontal step flow */
+.flow{display:flex;gap:.6rem;margin-top:2rem;align-items:stretch;}
+.flow .step{flex:1;background:rgba(253,253,253,.7);border:1px solid var(--line);border-radius:16px;
+  padding:1.3rem 1.2rem;backdrop-filter:blur(8px);position:relative;}
+.flow .step .n{font-family:var(--mono);font-weight:700;font-size:.78rem;color:#fff;background:var(--ink);
+  width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:.8rem;}
+.flow .step h4{font-size:1.08rem;color:var(--ink);font-weight:700;margin-bottom:.35rem;line-height:1.25;}
+.flow .step p{font-size:.86rem;color:var(--ink-mute);line-height:1.45;}
+.flow .arr{display:flex;align-items:center;color:var(--accent-deep);font-size:1.6rem;font-weight:700;}
+
+/* flutter go layout: text + QR */
+.gosplit{display:grid;grid-template-columns:1fr auto;gap:2.6rem;align-items:center;margin-top:1.4rem;}
+.qrcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:1.3rem;text-align:center;
+  box-shadow:0 16px 44px rgba(22,22,22,.12);}
+.qrcard img{width:180px;height:180px;display:block;}
+.qrcard .lbl{font-family:var(--mono);font-size:.72rem;color:var(--ink-mute);margin-top:.7rem;letter-spacing:.05em;}
+.qrcard .lbl b{color:var(--ink);display:block;font-size:.85rem;margin-bottom:.15rem;}
+.metric{display:flex;gap:1.6rem;margin-top:1.6rem;flex-wrap:wrap;}
+.metric div{border-left:3px solid var(--accent);padding-left:.9rem;}
+.metric .big{font-family:var(--display);font-weight:700;font-size:1.9rem;color:var(--ink);line-height:1;}
+.metric span{font-size:.82rem;color:var(--ink-mute);}
+.metric.lg .big{font-size:clamp(2.2rem,4vw,3.2rem);}
+
+/* recent video grid */
+.vids{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:1.8rem;}
+.vid{background:rgba(253,253,253,.66);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  backdrop-filter:blur(8px);transition:transform .3s ease,box-shadow .3s ease;}
+.vid:hover{transform:translateY(-4px);box-shadow:0 16px 44px rgba(22,22,22,.12);}
+.vid .th{position:relative;aspect-ratio:16/9;background:#1a1a1a;overflow:hidden;}
+.vid .th img{width:100%;height:100%;object-fit:cover;display:block;}
+.vid .th .vw{position:absolute;bottom:7px;right:7px;background:rgba(0,0,0,.8);color:#fff;
+  font-family:var(--mono);font-size:.7rem;padding:.12rem .45rem;border-radius:5px;}
+.vid .th .pl{position:absolute;top:8px;left:8px;width:30px;height:30px;background:var(--accent);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;}
+.vid .th .pl::after{content:"";width:0;height:0;border-left:11px solid #161616;border-top:7px solid transparent;
+  border-bottom:7px solid transparent;margin-left:3px;}
+.vid .b{padding:.85rem 1rem 1.05rem;}
+.vid .b .tg{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent-deep);font-weight:700;}
+.vid .b h4{font-size:.96rem;color:var(--ink);font-weight:700;line-height:1.3;margin-top:.25rem;}
+
+/* browser frame */
+.browser{border-radius:14px;overflow:hidden;border:1px solid var(--line);
+  box-shadow:0 20px 56px rgba(22,22,22,.18);background:#fff;}
+.browser .bar{display:flex;align-items:center;gap:.45rem;padding:.6rem .8rem;background:#ececec;border-bottom:1px solid var(--line);}
+.browser .bar i{width:11px;height:11px;border-radius:50%;display:inline-block;}
+.browser .bar .u{margin-left:.5rem;font-family:var(--mono);font-size:.72rem;color:#666;
+  background:#fff;border-radius:6px;padding:.22rem .7rem;flex:1;}
+.browser img{width:100%;display:block;}
+
+/* compact bullet points */
+.points{margin-top:1.4rem;}
+.point{display:flex;gap:.8rem;align-items:flex-start;padding:.55rem 0;}
+.point .e{font-size:1.15rem;line-height:1.4;}
+.point b{color:var(--ink);font-weight:700;font-size:1.05rem;}
+.point span{color:var(--ink-mute);font-size:.95rem;}
+
+/* highlighted card + action chips */
+.card.feature{border:1.5px solid var(--accent-deep);box-shadow:0 14px 40px rgba(245,184,0,.18);position:relative;}
+.card.feature::before{content:"離我們最近";position:absolute;top:-11px;right:18px;background:var(--ink);color:#fff;
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;padding:.2rem .6rem;border-radius:6px;}
+.acts{display:flex;gap:.55rem;margin-top:1.1rem;flex-wrap:wrap;}
+.act{font-family:var(--mono);font-size:.82rem;font-weight:700;background:var(--accent);color:var(--ink);
+  padding:.4rem .75rem;border-radius:9px;display:inline-flex;gap:.35rem;align-items:center;
+  box-shadow:0 4px 14px rgba(245,184,0,.35);}
+.act.soon{background:var(--ink);color:#fff;}
+
+/* mini QR */
+.qr-mini{display:inline-flex;align-items:center;gap:.7rem;background:rgba(253,253,253,.8);
+  border:1px solid var(--line);border-radius:14px;padding:.6rem .8rem;backdrop-filter:blur(8px);width:fit-content;}
+.qr-mini img{width:74px;height:74px;display:block;border-radius:6px;}
+.qr-mini .t{font-family:var(--mono);font-size:.72rem;color:var(--ink-mute);line-height:1.5;}
+.qr-mini .t b{display:block;color:var(--ink);font-size:.82rem;margin-bottom:.1rem;}
+.qr-corner{position:absolute;top:8vh;right:11vw;text-align:center;}
+.qr-corner img{width:92px;height:92px;display:block;background:#fff;border-radius:10px;
+  border:1px solid var(--line);box-shadow:0 10px 28px rgba(22,22,22,.14);}
+.qr-corner .t{font-family:var(--mono);font-size:.66rem;color:var(--ink-mute);margin-top:.4rem;letter-spacing:.05em;}
+.qr-corner .t b{display:block;color:var(--ink);}
+
+@media (max-width:760px){
+  .agenda,.cards.c2,.cards.c3{grid-template-columns:1fr;}
+  .slide{padding:7vh 8vw;}
+}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="mesh">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="blob b4"></div>
+  </div>
+  <div class="grain"></div>
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="counter"><b id="cur">01</b> <span>/ <span id="total">00</span></span></div>
+<div class="brand">Flutter Taipei · #35</div>
+<div class="hint" id="hint">← → 翻頁 · F 全螢幕</div>
+
+<div class="deck" id="deck">
+
+  <!-- 1. COVER -->
+  <section class="slide cover" data-pal="home">
+    <span class="badge" data-r="1">FLUTTER 小聚 <b>#35</b></span>
+    <h1 data-r="2">這兩個月的<br><em>Flutter</em> 大小事</h1>
+    <div class="sub">
+      <div data-r="3"><span>OPENING</span><strong>開場 15–30 分鐘</strong></div>
+      <div data-r="4"><span>DATE</span><strong>2026 / 06 / 30</strong></div>
+      <div data-r="5"><span>TOPICS</span><strong>研討會 · 官方動向</strong></div>
+    </div>
+  </section>
+
+  <!-- 2. AGENDA -->
+  <section class="slide" data-pal="sky">
+    <div class="kicker" data-r="1">Tonight's Warm-up</div>
+    <h2 data-r="2">今晚開場聊什麼</h2>
+    <div class="agenda">
+      <div class="item" data-r="3"><span class="num">01</span><div><h3>研討會雷達</h3><p>Tech Summit · Flutter &amp; Friends · FlutterKaigi</p></div></div>
+      <div class="item" data-r="4"><span class="num">02</span><div><h3>Flutter 3.44 來了</h3><p>I/O 2026 發表，這版重點一次看</p></div></div>
+      <div class="item" data-r="5"><span class="num">03</span><div><h3>AI 進到工作流</h3><p>Agentic Hot Reload + Agent Skills</p></div></div>
+      <div class="item" data-r="6"><span class="num">04</span><div><h3>繁中文件更新 🇹🇼</h3><p>docs.flutter.tw 在地化進度</p></div></div>
+    </div>
+  </section>
+
+  <!-- 3. DIVIDER: CONFERENCES -->
+  <section class="slide divider" data-pal="peach">
+    <div class="idx" data-r="1">PART 01</div>
+    <h1 data-r="2">研討會雷達</h1>
+    <div class="en" data-r="3">Conferences &amp; Community</div>
+  </section>
+
+  <!-- 4. FLUTTER TECH SUMMIT (LeanCode) -->
+  <section class="slide" data-pal="peach">
+    <div class="kicker" data-r="1">LeanCode · Warsaw · 已釋出</div>
+    <h2 data-r="2">Flutter Tech Summit</h2>
+    <div class="split media-left">
+      <div class="thumb" data-r="4">
+        <img src="assets/summit-fireside.jpg" alt="Future of Flutter fireside" />
+        <div class="play"><span></span></div>
+        <div class="cap">Fireside：The Future of Flutter · Michael Thomsen (Google)</div>
+      </div>
+      <div>
+        <p class="lead" data-r="3" style="margin-top:0">由 <span class="hl">LeanCode</span> 主辦、6/9 在華沙登場的高峰會，<br><span class="hl">全部議程影片都已上 YouTube</span>，品質很好、適合補課。</p>
+        <div class="chips" data-r="5">
+          <span class="chip">🎙️ Future of Flutter（Google）</span>
+          <span class="chip">🤖 Server-Driven UI + AI</span>
+          <span class="chip">🎨 Design Systems 2026</span>
+          <span class="chip">🧩 Marionette MCP</span>
+        </div>
+        <div class="src" data-r="6"><b>YouTube → @leancode</b><span>· 全程直播：watch?v=9qoxYI9IEsQ</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4b. SUMMIT TOPIC OVERVIEW -->
+  <section class="slide" data-pal="peach">
+    <div class="kicker" data-r="1">16 場議程 · 挑有興趣的補課</div>
+    <h2 data-r="2">Summit 都聊了什麼</h2>
+    <div class="topics">
+      <div class="topic" data-r="3"><div class="h"><span class="e">🎙️</span><b>Keynote</b></div>
+        <ul><li>The Future of Flutter（Michael Thomsen · Google）</li></ul></div>
+      <div class="topic" data-r="3"><div class="h"><span class="e">🤖</span><b>AI / Agentic</b></div>
+        <ul><li>GenUI 進銀行 App</li><li>Marionette MCP 點App</li><li>「AI 很猛，為何沒感覺」座談</li></ul></div>
+      <div class="topic" data-r="4"><div class="h"><span class="e">🛰️</span><b>Server-Driven UI</b></div>
+        <ul><li>Design Governance as Code</li><li>用 SDUI 加速行銷頁</li></ul></div>
+      <div class="topic" data-r="4"><div class="h"><span class="e">🎨</span><b>Design Systems</b></div>
+        <ul><li>2026 到底變了什麼</li><li>1KOMMA5º × Widgetbook</li></ul></div>
+      <div class="topic" data-r="5"><div class="h"><span class="e">🧪</span><b>測試 &amp; 品質</b></div>
+        <ul><li>Patrol E2E（Sennheiser）</li><li>WCAG 無障礙</li></ul></div>
+      <div class="topic" data-r="5"><div class="h"><span class="e">🧩</span><b>整合 &amp; 案例</b></div>
+        <ul><li><span class="hl">Flutter Go（下一頁）</span></li><li>Flutter SDK for SAP</li><li>Nubank Feature Flags</li></ul></div>
+    </div>
+    <div class="src" data-r="6"><b>YouTube → LeanCode</b><span>· Flutter Tech Summit 2026 全 16 場</span></div>
+  </section>
+
+  <!-- 4c. FLUTTER GO — what + flow -->
+  <section class="slide" data-pal="brown">
+    <div class="kicker" data-r="1">你點名想聽的 · LeanCode</div>
+    <h2 data-r="2">Flutter Go</h2>
+    <p class="lead" data-r="3">把「<span class="hl">還在開發中的 Flutter App</span>」用一行指令<br>變成可分享的<span class="hl">即時預覽連結 + QR code</span>。</p>
+    <div class="flow">
+      <div class="step" data-r="4"><div class="n">1</div><h4>改完一個功能</h4><p>不用開 PR、不用跑整套 CI</p></div>
+      <div class="arr" data-r="4">→</div>
+      <div class="step" data-r="5"><div class="n">2</div><h4>跑一行指令</h4><p>build + 上傳「輕量 UI bundle」</p></div>
+      <div class="arr" data-r="5">→</div>
+      <div class="step" data-r="6"><div class="n">3</div><h4>產生網址 + QR</h4><p>自動生成可分享連結</p></div>
+      <div class="arr" data-r="6">→</div>
+      <div class="step" data-r="6"><div class="n">4</div><h4>掃碼看真機</h4><p>PM / 設計 / QA 直接看活的 App</p></div>
+    </div>
+    <div class="src" data-r="6"><b>Sebastian Konowrocki · LeanCode</b><span>· watch?v=iFuOxfrwrb0</span></div>
+  </section>
+
+  <!-- 4d. FLUTTER GO — principle + why -->
+  <section class="slide" data-pal="brown">
+    <div class="kicker" data-r="1">原理 &amp; 為什麼值得看</div>
+    <h2 data-r="2">它解決的是「回饋太慢」</h2>
+    <div class="gosplit">
+      <div>
+        <div class="feats" style="margin-top:.4rem">
+          <div class="feat" data-r="3"><span class="v">定位</span><span class="t">補在中間，不取代 CI/CD</span><span class="d">本機開發 → 正式 pipeline 之間的空白</span></div>
+          <div class="feat" data-r="4"><span class="v">客製</span><span class="t">吃你的 codebase 與規範</span><span class="d">native 套件 / Flutter 版本 / 你選的雲端 / 權限只給特定人</span></div>
+          <div class="feat" data-r="5"><span class="v">痛點</span><span class="t">以前看截圖或等好幾天</span><span class="d">UI 問題都合併後才爆，改起來最貴</span></div>
+        </div>
+        <div class="metric" data-r="6">
+          <div><div class="big">&lt;3 min</div><span>code → 利害關係人</span></div>
+          <div><div class="big">97%</div><span>回饋週期省時*</span></div>
+          <div><div class="big">5×</div><span>每功能迭代次數*</span></div>
+        </div>
+      </div>
+      <div class="qrcard" data-r="3">
+        <img src="assets/flutter-go-qr.png" alt="掃碼看 Flutter Go 演講" />
+        <div class="lbl"><b>掃碼看這場演講</b>YouTube · LeanCode</div>
+      </div>
+    </div>
+    <div class="src" data-r="6"><b>leancode.co/solutions/flutter-go</b><span>· *數字為官方宣稱值</span></div>
+  </section>
+
+  <!-- 5. UPCOMING CONFERENCES -->
+  <section class="slide" data-pal="brown">
+    <div class="kicker" data-r="1">把行事曆打開 · 接下來這兩場</div>
+    <h2 data-r="2">下半年值得追的兩場</h2>
+    <div class="cards c2">
+      <div class="card" data-r="3">
+        <div class="tag">Stockholm · 瑞典</div>
+        <h3>Flutter &amp; Friends</h3>
+        <p>歐洲最有「社群味」的雙軌會議，talks + workshops。</p>
+        <div class="meta">2026 / 09 / 03–05 · flutterfriends.dev</div>
+      </div>
+      <div class="card feature" data-r="4">
+        <div class="tag">Tokyo · 日本</div>
+        <h3>FlutterKaigi 2026</h3>
+        <p>主題「Assemble」。<span class="hl">今年起與 Flutter Ninjas 合併</span>，規模更大。</p>
+        <div class="meta">2026 / 10 / 29–30 · 東京・浜松町</div>
+        <div class="acts">
+          <span class="act soon">📝 CFP 截稿 7/12</span>
+          <span class="act">🎫 票 7/27 開賣</span>
+        </div>
+      </div>
+    </div>
+    <div class="src" data-r="5"><b>2026.flutterkaigi.jp</b><span>· flutterfriends.dev · 現在就能投稿 / 等開票</span></div>
+  </section>
+
+  <!-- 6. DIVIDER: OFFICIAL -->
+  <section class="slide divider" data-pal="home">
+    <div class="idx" data-r="1">PART 02</div>
+    <h1 data-r="2">官方動向</h1>
+    <div class="en" data-r="3">Flutter 3.44 · Releases</div>
+  </section>
+
+  <!-- 7. VERSION HERO -->
+  <section class="slide" data-pal="sky">
+    <div class="kicker" data-r="1">Google I/O 2026 發表</div>
+    <div class="hero" data-r="2">
+      <div class="ver">Flutter&nbsp;3<span class="dot">.</span>44</div>
+    </div>
+    <p class="lead" data-r="3">這版的主旋律：<span class="hl">AI 原生</span>、<span class="hl">平台更native</span>、<br>還有一次大的架構瘦身。</p>
+    <div class="chips" data-r="4">
+      <span class="chip">Stable <b>3.44.4</b></span>
+      <span class="chip">Dart <b>3.12</b></span>
+      <span class="chip">2026 / 06 / 24</span>
+      <span class="chip">972 commits · 178 貢獻者</span>
+    </div>
+    <div class="src" data-r="5"><b>blog.flutter.dev</b><span>· whats-new-in-flutter-3-44</span></div>
+  </section>
+
+  <!-- 8. KEY FEATURES -->
+  <section class="slide" data-pal="sky">
+    <div class="kicker" data-r="1">值得分享的重點</div>
+    <h2 data-r="2">3.44 帶來什麼</h2>
+    <div class="feats">
+      <div class="feat" data-r="3"><span class="v">iOS/macOS</span><span class="t">Swift Package Manager 變預設</span><span class="d">原生依賴管理，CocoaPods 時代慢慢翻頁</span></div>
+      <div class="feat" data-r="4"><span class="v">架構</span><span class="t">Material &amp; Cupertino 與核心解耦</span><span class="d">框架瘦身，未來可只帶你要的</span></div>
+      <div class="feat" data-r="5"><span class="v">Desktop</span><span class="t">多視窗支援（preview）</span><span class="d">Canonical 接手 Linux 桌面維護</span></div>
+      <div class="feat" data-r="6"><span class="v">Android</span><span class="t">Impeller Vulkan + 混合渲染強化</span><span class="d">效能與相容性再往上</span></div>
+    </div>
+    <div class="src" data-r="6"><b>docs.flutter.dev</b><span>· release-notes/release-notes-3.44.0</span></div>
+  </section>
+
+  <!-- 9. SPOTLIGHT: AI -->
+  <section class="slide" data-pal="home">
+    <div class="kicker" data-r="1">本集私心最有感的一塊</div>
+    <h2 data-r="2">AI 直接住進開發流程</h2>
+    <div class="spot">
+      <div class="s" data-r="3">
+        <span class="ic">⚡</span>
+        <h3>Agentic Hot Reload</h3>
+        <p>Dart/Flutter MCP server 讓 AI 工具（Claude Code、Cursor、Gemini CLI、Antigravity）連上正在跑的 App，改完自動 hot reload。</p>
+      </div>
+      <div class="s alt" data-r="4">
+        <span class="ic">🧰</span>
+        <h3>Agent Skills for Dart &amp; Flutter</h3>
+        <p>官方釋出 Flutter / Dart 的 Agent Skills，讓 coding agent 更懂怎麼寫 Flutter。</p>
+      </div>
+      <div class="s alt" data-r="5">
+        <span class="ic">🪄</span>
+        <h3>GenUI + Genkit Dart</h3>
+        <p>用 Dart 寫全端 / agentic AI App，模型不綁單一家（Google / Anthropic / OpenAI）。</p>
+      </div>
+      <div class="s" data-r="6">
+        <span class="ic">📦</span>
+        <h3>還有這些小確幸</h3>
+        <p>DevTools 預設跑 WASM、Apple Silicon 原生不再走 Rosetta。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9b. ENTERPRISE: SoFi -->
+  <section class="slide" data-pal="sky">
+    <div class="kicker" data-r="1">官方企業故事 · Flutter Dev Stories · 2026/06/25</div>
+    <h2 data-r="2">SoFi 砍掉<span style="color:var(--accent-deep)"> 100 萬行</span>程式碼</h2>
+    <div class="split media-left">
+      <div data-r="3">
+        <div class="thumb">
+          <img src="assets/sofi.jpg" alt="How SoFi deleted a million lines of code" />
+          <div class="play"><span></span></div>
+          <div class="cap">How SoFi deleted a million lines of code switching to Flutter</div>
+        </div>
+        <div class="qr-mini" style="margin-top:1rem">
+          <img src="assets/sofi-qr.png" alt="掃碼看 SoFi 短片" />
+          <div class="t"><b>掃碼看 3.5 分鐘短片</b>YouTube · Flutter Dev Stories</div>
+        </div>
+      </div>
+      <div>
+        <p class="lead" data-r="4" style="margin-top:0">美國金融超級 App SoFi，把 iOS / Android 兩套 native<br>合併成<span class="hl">單一 Flutter codebase</span>。</p>
+        <div class="metric lg" data-r="5" style="gap:2rem">
+          <div><div class="big">1,000,000</div><span>行 native code 刪除</span></div>
+          <div><div class="big">−60%</div><span>整體程式碼量</span></div>
+        </div>
+        <div class="metric" data-r="6"><div><div class="big">15M</div><span>會員每天在用的金融 App</span></div></div>
+        <div class="src" data-r="6"><b>痛點</b><span>iOS/Android 兩隊重複維護 → 合一後雙平台出功能更快</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9c. RECENT OFFICIAL VIDEOS -->
+  <section class="slide" data-pal="home">
+    <div class="kicker" data-r="1">想追新消息？官方頻道一個月就這麼多</div>
+    <h2 data-r="2">近期官方影片精選</h2>
+    <div class="vids">
+      <div class="vid" data-r="3"><div class="th"><img src="assets/flutter344-whatsnew.jpg" alt=""><span class="pl"></span><span class="vw">56K</span></div><div class="b"><span class="tg">必看 · State of Flutter</span><h4>What's new in Flutter</h4></div></div>
+      <div class="vid" data-r="3"><div class="th"><img src="assets/io5min.jpg" alt=""><span class="pl"></span><span class="vw">30K</span></div><div class="b"><span class="tg">5 分鐘速覽</span><h4>Flutter at Google I/O 2026 in 5 minutes</h4></div></div>
+      <div class="vid" data-r="4"><div class="th"><img src="assets/toyota.jpg" alt=""><span class="pl"></span><span class="vw">67K</span></div><div class="b"><span class="tg">企業 · 車載</span><h4>How Toyota is revolutionizing infotainment with Flutter</h4></div></div>
+      <div class="vid" data-r="4"><div class="th"><img src="assets/antigravity.jpg" alt=""><span class="pl"></span><span class="vw">11K</span></div><div class="b"><span class="tg">AI · Vibe coding</span><h4>Vibe once, run anywhere — Antigravity + Flutter</h4></div></div>
+      <div class="vid" data-r="5"><div class="th"><img src="assets/genui-agentic.jpg" alt=""><span class="pl"></span><span class="vw">6.2K</span></div><div class="b"><span class="tg">GenUI · Demo</span><h4>Agentic personal finance app with GenUI</h4></div></div>
+      <div class="vid" data-r="5"><div class="th"><img src="assets/sofi.jpg" alt=""><span class="pl"></span><span class="vw">剛上</span></div><div class="b"><span class="tg">企業 · 金融</span><h4>SoFi：砍掉百萬行程式碼（上一頁）</h4></div></div>
+    </div>
+    <div class="src" data-r="6"><b>YouTube → @flutterdev</b><span>· 近一個月，挑你有感的看</span></div>
+  </section>
+
+  <!-- 10. DOCS.FLUTTER.TW -->
+  <section class="slide" data-pal="home">
+    <div class="kicker" data-r="1">在地貢獻 · 一點小宣傳 🇹🇼</div>
+    <h2 data-r="2">docs.flutter.tw 繁中文件</h2>
+    <div class="split">
+      <div>
+        <p class="lead" data-r="3" style="margin-top:.6rem">最近同步上游並更新了<span class="hl">台灣官方文件的繁體中文</span>，讓中文使用者讀 Flutter 官方文件更順。</p>
+        <div class="points">
+          <div class="point" data-r="4"><span class="e">🔄</span><div><b>繁中在地化同步</b><br><span>跟上 3.44 的上游內容，翻譯持續更新</span></div></div>
+          <div class="point" data-r="5"><span class="e">🚪</span><div><b>降低入門門檻</b><br><span>新朋友用母語讀官方文件，少一道坎</span></div></div>
+          <div class="point" data-r="6"><span class="e">🙌</span><div><b>歡迎一起參與</b><br><span>翻譯 / 回報問題，社群一起維護</span></div></div>
+        </div>
+      </div>
+      <div class="browser" data-r="3">
+        <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="u">docs.flutter.tw</span></div>
+        <img src="assets/docs-flutter-tw.png" alt="docs.flutter.tw 繁體中文文件首頁" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. CLOSING -->
+  <section class="slide closing" data-pal="peach">
+    <div class="kicker" data-r="1" style="justify-content:center">That's the warm-up</div>
+    <h1 data-r="2">進入今天的<br><span style="color:var(--accent-deep)">主題</span> 🎙️</h1>
+    <p class="lead" data-r="3" style="text-align:center;max-width:none">把舞台交給今天的主講者</p>
+  </section>
+
+</div>
+
+<script>
+const deck=document.getElementById('deck');
+const slides=[...deck.querySelectorAll('.slide')];
+const root=document.documentElement;
+const progress=document.getElementById('progress');
+const curEl=document.getElementById('cur');
+const totalEl=document.getElementById('total');
+const hint=document.getElementById('hint');
+
+/* Moniit mesh palettes */
+const palettes={
+  home:{m1:'#D1FAD1',m2:'#FDFDFD',m3:'#DBEAFE',m4:'#E7DDFF'},
+  sky :{m1:'#C7E9FF',m2:'#FDFDFD',m3:'#E3F4FF',m4:'#A8DAFF'},
+  peach:{m1:'#FFE5D1',m2:'#FDFDFD',m3:'#FFF2E8',m4:'#FFD6B8'},
+  brown:{m1:'#F5E6E0',m2:'#FDFDFD',m3:'#FFF9C4',m4:'#FAF7F5'},
+};
+function applyPalette(name){
+  const p=palettes[name]||palettes.home;
+  root.style.setProperty('--m1',p.m1);
+  root.style.setProperty('--m2',p.m2);
+  root.style.setProperty('--m3',p.m3);
+  root.style.setProperty('--m4',p.m4);
+}
+
+let i=0;
+totalEl.textContent=String(slides.length).padStart(2,'0');
+function show(n){
+  i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,idx)=>{
+    s.classList.toggle('active',idx===i);
+    s.classList.toggle('past',idx<i);
+  });
+  applyPalette(slides[i].dataset.pal);
+  curEl.textContent=String(i+1).padStart(2,'0');
+  progress.style.width=((i)/(slides.length-1)*100)+'%';
+}
+function next(){show(i+1);}
+function prev(){show(i-1);}
+
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home'){show(0);}
+  else if(e.key==='End'){show(slides.length-1);}
+  else if(e.key==='f'||e.key==='F'){toggleFs();}
+  hint.classList.add('hide');
+});
+deck.addEventListener('click',e=>{ if(e.clientX < window.innerWidth*0.28) prev(); else next(); });
+function toggleFs(){ if(!document.fullscreenElement){document.documentElement.requestFullscreen();}else{document.exitFullscreen();} }
+setTimeout(()=>hint.classList.add('hide'),4500);
+show(0);
+</script>
+</body>
+</html>
